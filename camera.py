@@ -25,3 +25,4 @@ class Camera:
         
         self.cap.release()
         cv2.destroyAllWindows()
+        

@@ -1,0 +1,13 @@
+- Introduction
+    -LLM (No sign language)
+- Literature Survey
+    - Low accuracy
+- Problem Statement
+- Title
+    - Clear Statement
+- Work Flow
+    - Diagram
+- Rule Detection
+    - Symbol Explaination
+- LLM Interaction
+- Result and Analysis
