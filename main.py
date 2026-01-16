@@ -60,7 +60,7 @@ def main():
 
     def fetch_news_thread(category, count):
         response = llm.generate_response(f"""
-            Show me the top {control_dict["news_count"]} latest news in the "{control_dict["category"]}" category.
+            Show me the top {control_dict["news_count"]} latest news in the "{control_dict["category"]}" category from India.
             
             Each item should be printed in this exact format:
 
@@ -137,7 +137,6 @@ def main():
             display_text(frame, text="LEFT THUMBS DOWN", org = (50, 50))
             if(not control_dict["master_lock"]):
                 control_dict["category_lock"] = False
-                control_dict["category"] = None
 
         ####################################################################################################################################
         if(SignDetector.detect_right_one(landmarks_dict)):
@@ -174,7 +173,6 @@ def main():
             display_text(frame, text="RIGHT THUMBS DOWN", org = (frame_width - 350, 50))
             if(not control_dict["master_lock"]):
                 control_dict["news_count_lock"] = False
-                control_dict["news_count"] = None
 
         ####################################################################################################################################
         

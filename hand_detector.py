@@ -3,7 +3,7 @@ import mediapipe as mp
 
 class HandDetector:
 
-    def __init__(self, static_image_mode = False, max_num_hands = 2, min_detection_confidence = 0.5, min_tracking_confidence = 0.5, frame_width = 1280, frame_height = 720):
+    def __init__(self, static_image_mode = False, max_num_hands = 2, min_detection_confidence = 0.7, min_tracking_confidence = 0.7, frame_width = 1280, frame_height = 720):
 
         self.frame_width = frame_width
         self.frame_height = frame_height
@@ -65,5 +65,3 @@ class HandDetector:
                                             )
 
         return landmark_dict
-
-
