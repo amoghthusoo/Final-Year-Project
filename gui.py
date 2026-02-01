@@ -4,6 +4,8 @@ from kivy.core.window import Window
 from kivy.graphics.texture import Texture
 from kivy.clock import Clock
 from kivy.network.urlrequest import UrlRequest
+from kivymd.uix.dialog import MDDialog
+from kivymd.uix.button import MDFlatButton
 
 import cv2
 from camera import Camera
@@ -15,7 +17,7 @@ import threading
 from functools import partial
 
 
-DEBUG = True
+DEBUG = False
 
 Window.fullscreen = "auto"
 
@@ -489,6 +491,7 @@ class App(MDApp):
                 Print a blank line between items.
                 """
             )
+
             # print()
             # print("\033c", end="")
             # self.print_line(175)
@@ -498,7 +501,7 @@ class App(MDApp):
 
             # pag.hotkey("win","down")
             
-            self.control_dict["thread_lock"] = False
+            # self.control_dict["thread_lock"] = False
             self.control_dict["master_lock"] = False
             self.control_dict["category_lock"] = False 
             self.control_dict["news_count_lock"] = False
@@ -506,7 +509,8 @@ class App(MDApp):
             Clock.schedule_once(partial(self.content_fetch_on_success, response))
         
         except Exception as e:
-            print(e)
+            if(DEBUG):
+                print(e)
             Clock.schedule_once(self.content_fetch_on_failure)
         
 
@@ -516,7 +520,35 @@ class App(MDApp):
         self.root.ids.content_label.text = response
 
     def content_fetch_on_failure(self, dt):
-        pass
+
+        self.root.ids.content_fetch_spinner.active = False
+        self.root.ids.content_fetch_card.opacity = 0
+        
+        def dismiss(btn):
+            # self.control_dict["thread_lock"] = False
+            self.control_dict["master_lock"] = False
+            self.control_dict["category_lock"] = False 
+            self.control_dict["news_count_lock"] = False
+            dialog.dismiss()
+        
+
+        
+        dialog = MDDialog(
+                title = "Something went wrong!",
+                text = "Please check your internet connection and try again.",
+                buttons=[
+                    MDFlatButton(
+                        text="CANCEL",
+                        theme_text_color = "Custom",
+                        text_color = "white",
+                        md_bg_color = self.theme_color_dark,
+                        on_release = dismiss
+                    ),
+                ],
+                auto_dismiss = False,
+            )
+        
+        dialog.open()
 
     def load_image(self, dt):
         
@@ -527,32 +559,32 @@ class App(MDApp):
 
         if(SignDetector.detect_left_one(landmarks_dict)):
             # self.display_text(frame, text="LEFT 1", org = (50, 50))
-            if(not self.control_dict["category_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["category_lock"]):
                 self.control_dict["category"] = f"1. {self.left_hand_map[1]}"
             
         elif(SignDetector.detect_left_two(landmarks_dict)):
             # self.display_text(frame, text="LEFT 2", org = (50, 50))
-            if(not self.control_dict["category_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["category_lock"]):
                 self.control_dict["category"] = f"2. {self.left_hand_map[2]}"
         
         elif(SignDetector.detect_left_three(landmarks_dict)):
             # self.display_text(frame, text="LEFT 3", org = (50, 50))
-            if(not self.control_dict["category_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["category_lock"]):
                 self.control_dict["category"] = f"3. {self.left_hand_map[3]}"
         
         elif(SignDetector.detect_left_four(landmarks_dict)):
             # self.display_text(frame, text="LEFT 4", org = (50, 50))
-            if(not self.control_dict["category_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["category_lock"]):
                 self.control_dict["category"] = f"4. {self.left_hand_map[4]}"
         
         elif(SignDetector.detect_left_five(landmarks_dict)):
             # self.display_text(frame, text="LEFT 5", org = (50, 50))
-            if(not self.control_dict["category_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["category_lock"]):
                 self.control_dict["category"] = f"5. {self.left_hand_map[5]}"
         
         elif(SignDetector.detect_left_thumbs_up(landmarks_dict)):
             # self.display_text(frame, text="LEFT THUMBS UP", org = (50, 50))
-            if(self.control_dict["category"]):
+            if(not self.control_dict["master_lock"] and self.control_dict["category"]):
                 self.control_dict["category_lock"] = True
         
         elif(SignDetector.detect_left_thumbs_down(landmarks_dict)):
@@ -563,32 +595,32 @@ class App(MDApp):
         ####################################################################################################################################
         if(SignDetector.detect_right_one(landmarks_dict)):
             # self.display_text(frame, text="RIGHT 1", org = (self.frame_width - 350, 50))
-            if(not self.control_dict["news_count_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["news_count_lock"]):
                 self.control_dict["news_count"] = self.right_hand_map[1]
         
         elif(SignDetector.detect_right_two(landmarks_dict)):
             # self.display_text(frame, text="RIGHT 2", org = (self.frame_width - 350, 50))
-            if(not self.control_dict["news_count_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["news_count_lock"]):
                 self.control_dict["news_count"] = self.right_hand_map[2]
         
         elif(SignDetector.detect_right_three(landmarks_dict)):
             # self.display_text(frame, text="RIGHT 3", org = (self.frame_width - 350, 50))
-            if(not self.control_dict["news_count_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["news_count_lock"]):
                 self.control_dict["news_count"] = self.right_hand_map[3]
         
         elif(SignDetector.detect_right_four(landmarks_dict)):
             # self.display_text(frame, text="RIGHT 4", org = (self.frame_width - 350, 50))
-            if(not self.control_dict["news_count_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["news_count_lock"]):
                 self.control_dict["news_count"] = self.right_hand_map[4]
         
         elif(SignDetector.detect_right_five(landmarks_dict)):
             # self.display_text(frame, text="RIGHT 5", org = (self.frame_width - 350, 50))
-            if(not self.control_dict["news_count_lock"]):
+            if(not self.control_dict["master_lock"] and not self.control_dict["news_count_lock"]):
                 self.control_dict["news_count"] = self.right_hand_map[5]
         
         elif(SignDetector.detect_right_thumbs_up(landmarks_dict)):
             # self.display_text(frame, text="RIGHT THUMBS UP", org = (self.frame_width - 350, 50))
-            if(self.control_dict["news_count"]):
+            if(not self.control_dict["master_lock"] and self.control_dict["news_count"]):
                 self.control_dict["news_count_lock"] = True
         
         elif(SignDetector.detect_right_thumbs_down(landmarks_dict)):
@@ -601,49 +633,50 @@ class App(MDApp):
         # self.display_text(frame, text = f"Category : {self.control_dict["category"]}", org = (50, 100))
         self.root.ids.category_label.text = str(self.control_dict['category'])
 
-        if(self.control_dict["category_lock"]):
-            # self.display_text(frame, text = f"Locked", org = (50, 150))
-            self.root.ids.category_lock_icon.icon = "lock"
-            self.root.ids.category_lock_icon.color = self.theme_color_dark
-        else:
-            self.root.ids.category_lock_icon.icon = "lock-open"
-            self.root.ids.category_lock_icon.color = self.dim_gray
+        if(not self.control_dict["master_lock"]):
+            
+            if(self.control_dict["category_lock"]):
+                # self.display_text(frame, text = f"Locked", org = (50, 150))
+                self.root.ids.category_lock_icon.icon = "lock"
+                self.root.ids.category_lock_icon.color = self.theme_color_dark
+            else:
+                self.root.ids.category_lock_icon.icon = "lock-open"
+                self.root.ids.category_lock_icon.color = self.dim_gray
 
 
         # self.display_text(frame, text = f"Count : {self.control_dict["news_count"]}", org = (self.frame_width - 350, 100))
         self.root.ids.count_label.text = str(self.control_dict["news_count"])
 
-        if(self.control_dict["news_count_lock"]):
-            # self.display_text(frame, text = f"Locked", org = (self.frame_width - 350, 150))
-            self.root.ids.count_lock_icon.icon = "lock"
-            self.root.ids.count_lock_icon.color = self.theme_color_dark
-            
-        else:
-            self.root.ids.count_lock_icon.icon = "lock-open"
-            self.root.ids.count_lock_icon.color = self.dim_gray
+        if(not self.control_dict["master_lock"]):
+            if(not self.control_dict["master_lock"] and self.control_dict["news_count_lock"]):
+                # self.display_text(frame, text = f"Locked", org = (self.frame_width - 350, 150))
+                self.root.ids.count_lock_icon.icon = "lock"
+                self.root.ids.count_lock_icon.color = self.theme_color_dark
+                
+            else:
+                self.root.ids.count_lock_icon.icon = "lock-open"
+                self.root.ids.count_lock_icon.color = self.dim_gray
             
         
-        if(self.control_dict["category_lock"] and self.control_dict["news_count_lock"]):
+        if(not self.control_dict["master_lock"] and self.control_dict["category_lock"] and self.control_dict["news_count_lock"]):
             
             self.control_dict["master_lock"] = True
             # self.display_text(frame, text="Fetching Content, Please Wait...", org = (self.frame_width//2 - 250, self.frame_height - 50))
             self.root.ids.content_fetch_spinner.active = True
             self.root.ids.content_fetch_card.opacity = 1
             
-            if(not self.control_dict["thread_lock"]):
-                self.control_dict["thread_lock"] = True
-                threading.Thread(
-                    target = self.fetch_news_thread,
-                    args = (self.control_dict["category"], self.control_dict["news_count"]),
-                    daemon = True, 
-                ).start()
+            
+            self.control_dict["thread_lock"] = True
+            threading.Thread(
+                target = self.fetch_news_thread,
+                args = (self.control_dict["category"], self.control_dict["news_count"]),
+                daemon = True, 
+            ).start()
             
         buffer = cv2.flip(frame, 0).tostring()
         texture = Texture.create(size = (frame.shape[1], frame.shape[0]), colorfmt = "bgr")
         texture.blit_buffer(buffer, colorfmt = "bgr", bufferfmt = "ubyte")
         self.root.ids.camera.texture = texture
-    
-
     
     def camera_switch(self):
         
