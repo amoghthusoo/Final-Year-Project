@@ -1,0 +1,7 @@
+1. Gesture-Based Human–Computer Interaction
+2. Natural User Interfaces for Vision-Based Input
+3. User-Centric Design of Gesture Vocabulary
+4. Application of Fitts’s Law in Gesture-Controlled Cursor Systems
+5. Usability Evaluation of Hand-Gesture-Based Interaction
+6. Error Handling in Vision-Based Interaction Systems
+7. Real-Time Feedback and System Responsiveness in Gesture-Based Interaction

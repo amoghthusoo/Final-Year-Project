@@ -17,7 +17,7 @@ import threading
 from functools import partial
 
 
-DEBUG = False
+DEBUG = True
 
 Window.fullscreen = "auto"
 
@@ -424,7 +424,7 @@ class App(MDApp):
         self.dim_gray = "#696969"
         # self.theme_font = FONT
 
-        self.frame_rate = 20
+        self.frame_rate = 24
         self.frame_width = 640
         self.frame_height = 360
         self.cam = Camera(width = self.frame_width, height = self.frame_height)
