@@ -4,8 +4,12 @@ from kivy.core.window import Window
 from kivy.graphics.texture import Texture
 from kivy.clock import Clock
 from kivy.network.urlrequest import UrlRequest
+
 from kivymd.uix.dialog import MDDialog
 from kivymd.uix.button import MDFlatButton
+from kivymd.uix.transition.transition import MDSlideTransition
+from kivymd.uix.snackbar import MDSnackbar
+from kivymd.uix.label import MDLabel
 
 import cv2
 from camera import Camera
@@ -15,15 +19,498 @@ from llm import LLM
 import pyautogui as pag
 import threading
 from functools import partial
-
+import json
+import re
 
 DEBUG = True
+DOMAIN = "http://127.0.0.1:8000/"
 
 Window.fullscreen = "auto"
 
 UI = """
 
 MDScreenManager:
+
+    MDScreen:
+
+        name : "sign_in"
+
+        MDBoxLayout:
+
+            orientation : "vertical"
+            spacing : "0dp"
+
+            MDTopAppBar:
+
+                id : home_screen_top_app_bar
+                title : "Sign in"
+                left_action_items : [["menu", lambda x : app.temp()]]
+                md_bg_color : app.theme_color_dark
+                elevation : 0
+
+            MDBoxLayout:
+
+                orientation : "vertical"
+                spacing : "20dp"
+                padding : "20dp"
+                # md_bg_color : [0, 0, 1, 1]
+
+                MDProgressBar:
+                    id: sign_in_progress
+                    color : app.theme_color_dark
+                    size_hint_y : None
+                    type: "determinate"
+                    running_duration: 0.5
+                    catching_duration: 1
+
+                MDTextField:
+
+                    id : sign_in_username
+                    hint_text: "Username"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+
+                    icon_right: "account"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDTextField:
+
+                    id : sign_in_password
+                    hint_text: "Enter your password"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+                    password : True
+
+                    icon_right: "lock"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDBoxLayout:
+
+                    orientation : "horizontal"
+                    spacing : "0dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.05)
+                    # md_bg_color : [1, 1, 0, 1]
+
+                    MDCheckbox:
+                        id : sign_in_show_password_checkbox
+                        size_hint: None, None
+                        size: "48dp", "48dp"
+                        pos_hint: {'center_x': .1, 'center_y': .8}
+                        on_release : app.show_hide_sign_in_password()
+                        color_active : app.theme_color_dark
+
+                    MDLabel:
+                        text : "Show Password"
+                        pos_hint : {'center_x': .5, 'center_y': .8}
+
+                    
+                    MDTextButton:
+                        text : "Forgot Password?"
+                        pos_hint : {'center_x': .5, 'center_y': .8}
+                        on_release : app.redirect_to_reset_password_page()
+                        color : app.theme_color_dark
+
+                MDWidget:
+                    # md_bg_color : [1, 0, 1, 1]
+                    size_hint : (1, 0.001)
+
+                MDRaisedButton:
+
+                    id : sign_in
+                    text : "Sign in"
+                    font_size : "18sp"
+                    pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                    on_release : app.sign_in()
+                    md_bg_color : app.theme_color_dark
+
+                    # md_bg_color_disabled : app.theme_color_dark
+                    # disabled_color : [1, 1, 1, 0]
+
+                    elevation : 0
+                    shadow_softness : 80
+                    shadow_softness_size : 2
+
+                MDWidget:
+                    md_bg_color : [1, 0, 1, 1]
+                    size_hint : (1, 0.002)
+
+                MDBoxLayout:
+                    orientation : "vertical"
+                    spacing : "10dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.1)
+                    # md_bg_color : [1, 0, 0, 1]
+
+                    MDLabel:
+                        text : "Don't have an account?"
+
+                    MDTextButton:
+                        text : "Sign up"
+                        on_release : app.redirect_to_sign_up_page()
+                        color : app.theme_color_dark
+                
+
+                MDWidget:
+                    # md_bg_color : [1, 0, 0, 1]
+                    size_hint : (1, 0.7)
+
+        MDWidget:
+
+    MDScreen:
+
+        name : "password_reset"
+
+        MDBoxLayout:
+
+            orientation : "vertical"
+            spacing : "0dp"
+            # md_bg_color : [1, 0, 0, 1]
+
+            MDTopAppBar:
+
+                id : home_screen_top_app_bar
+                title : "Reset Password"
+                left_action_items : [["arrow-left", lambda x : app.redirect_to_sign_in_page()]]
+                md_bg_color : app.theme_color_dark
+                elevation : 0
+
+            MDBoxLayout:
+
+                orientation : "vertical"
+                spacing : "20dp"
+                padding : "20dp"
+                # md_bg_color : [0, 1, 0, 1]
+
+                MDProgressBar:
+                    id: password_reset_progress
+                    color : app.theme_color_dark
+                    size_hint_y : None
+                    type: "determinate"
+                    running_duration: 0.5
+                    catching_duration: 1
+
+                MDTextField:
+
+                    id : reset_password_username
+                    hint_text: "Username"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+
+                    icon_right: "account"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDBoxLayout:
+                    orientation : "horizontal"
+                    spacing : "10dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.05)
+                    # md_bg_color : [1, 1, 0, 1]
+
+                    MDTextField:
+
+                        id : reset_password_email
+                        hint_text: "Enter your email"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+
+                        icon_right: "email"
+                        icon_right_color_focus: app.theme_color_dark
+
+                    MDRaisedButton:
+
+                        id : reset_password_send_otp
+                        text : "Send OTP"
+                        font_size : "18sp"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.45}
+                        on_release : app.reset_password_send_otp()
+                        md_bg_color : app.theme_color_dark
+
+                        md_bg_color_disabled : app.theme_color_dark
+                        disabled_color : [1, 1, 1, 0]
+                    
+                        elevation : 0
+                        shadow_softness : 80
+                        shadow_softness_size : 2
+
+
+                MDTextField:
+
+                    id : reset_password_otp
+                    hint_text: "Enter OTP"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+
+                MDTextField:
+
+                    id : reset_password_password
+                    hint_text: "Enter your password"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+                    password : True
+
+                    icon_right: "lock"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDTextField:
+
+                    id : reset_password_confirm_password
+                    hint_text: "Confirm your password"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+                    password : True
+
+                    icon_right: "lock"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDBoxLayout:
+
+                    orientation : "horizontal"
+                    spacing : "0dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.01)
+                    # md_bg_color : [1, 1, 0, 1]
+
+                    MDCheckbox:
+                        id : reset_password_show_password_checkbox
+                        size_hint: None, None
+                        size: "48dp", "48dp"
+                        pos_hint: {'center_x': .1, 'center_y': .8}
+                        on_release : app.show_hide_reset_password_password()
+                        color_active : app.theme_color_dark
+
+                    MDLabel:
+                        text : "Show Password"
+                        pos_hint : {'center_x': .5, 'center_y': .8}
+
+                MDWidget:
+                    # md_bg_color : [1, 0, 1, 1]
+                    size_hint : (1, 0.001)
+
+                MDRaisedButton:
+
+                    id : reset_password
+                    text : "Reset Password"
+                    font_size : "18sp"
+                    pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                    on_release : app.reset_password()
+                    md_bg_color : app.theme_color_dark
+
+                    md_bg_color_disabled : app.theme_color_dark
+                    disabled_color : [1, 1, 1, 0]
+
+                    elevation : 0
+                    shadow_softness : 80
+                    shadow_softness_size : 2
+
+                    MDSpinner:
+                        id : reset_password_spinner
+                        color : [1, 1, 1, 1]
+                        size_hint: None, None
+                        size: dp(16), dp(16)
+                        line_width : "1.5dp"
+                        active: False
+                        
+                MDWidget:
+                    size_hint : (1, 0.15)
+                    # md_bg_color : [1, 1, 0, 1]
+    MDScreen:
+
+        name : "sign_up"
+
+        MDBoxLayout:
+
+            orientation : "vertical"
+            spacing : "0dp"
+            # md_bg_color : [1, 0, 0, 1]
+
+            MDTopAppBar:
+
+                id : home_screen_top_app_bar
+                title : "Sign up"
+                left_action_items : [["arrow-left", lambda x : app.redirect_to_sign_in_page()]]
+                right_action_items : [["dots-vertical", lambda x: app.temp()]]
+                md_bg_color : app.theme_color_dark
+                elevation : 0
+
+            MDBoxLayout:
+
+                orientation : "vertical"
+                spacing : "20dp"
+                padding : "20dp"
+                # md_bg_color : [0, 1, 0, 1]
+
+                MDProgressBar:
+                    id: sign_up_progress
+                    color : app.theme_color_dark
+                    size_hint_y : None
+                    type: "determinate"
+                    running_duration: 0.5
+                    catching_duration: 1
+
+                MDTextField:
+
+                    id : sign_up_username
+                    hint_text: "Username"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+
+                    icon_right: "account"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDTextField:
+
+                    id : sign_up_password
+                    hint_text: "Enter your password"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+                    password : True
+
+                    icon_right: "lock"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDTextField:
+
+                    id : sign_up_confirm_password
+                    hint_text: "Confirm your password"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+                    password : True
+
+                    icon_right: "lock"
+                    icon_right_color_focus: app.theme_color_dark
+
+                MDBoxLayout:
+
+                    orientation : "horizontal"
+                    spacing : "0dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.2)
+                    # md_bg_color : [0, 0, 1, 1]
+
+                    MDCheckbox:
+                        id : sign_up_show_password_checkbox
+                        size_hint: None, None
+                        size: "48dp", "48dp"
+                        pos_hint: {'center_x': .1, 'center_y': .8}
+                        on_release : app.show_hide_sign_up_password()
+                        color_active : app.theme_color_dark
+
+                    MDLabel:
+                        text : "Show Password"
+                        pos_hint : {'center_x': .5, 'center_y': .8}
+
+                MDBoxLayout:
+                    orientation : "horizontal"
+                    spacing : "10dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.4)
+                    # md_bg_color : [1, 1, 0, 1]
+
+                    MDTextField:
+
+                        id : sign_up_email
+                        hint_text: "Enter your email"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+
+                        icon_right: "email"
+                        icon_right_color_focus: app.theme_color_dark
+
+                    MDRaisedButton:
+
+                        id : sign_up_send_otp
+                        text : "Send OTP"
+                        font_size : "18sp"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.45}
+                        on_release : app.sign_up_send_otp()
+                        md_bg_color : app.theme_color_dark
+
+                        # md_bg_color_disabled : app.theme_color_dark
+                        # disabled_color : [1, 1, 1, 0]
+                    
+                        elevation : 0
+                        shadow_softness : 80
+                        shadow_softness_size : 2
+
+                MDTextField:
+
+                    id : sign_up_otp
+                    hint_text: "Enter OTP"
+                    mode: "rectangle"
+                    line_color_focus : app.theme_color_dark
+                    hint_text_color_focus : app.theme_color_dark
+                    text_color_focus: "black"
+
+                MDWidget:
+                    # md_bg_color : [1, 0, 1, 1]
+                    size_hint : (1, 0.01)
+
+                MDRaisedButton:
+
+                    id : sign_up
+                    text : "Sign up"
+                    font_size : "18sp"
+                    pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                    on_release : app.sign_up()
+                    md_bg_color : app.theme_color_dark
+
+                    # md_bg_color_disabled : app.theme_color_dark
+                    # disabled_color : [1, 1, 1, 0]
+
+                    elevation : 0
+                    shadow_softness : 80
+                    shadow_softness_size : 2
+
+                
+                MDWidget:
+                    md_bg_color : [1, 0, 1, 1]
+                    size_hint : (1, 0.005)
+
+                MDBoxLayout:
+                    orientation : "vertical"
+                    spacing : "10dp"
+                    padding : "0dp"
+                    size_hint : (1, 0.3)
+                    # md_bg_color : [0, 1, 1, 1]
+
+                    MDLabel:
+                        text : "Already have an account?"
+
+                    MDTextButton:
+                        text : "Sign in"
+                        on_release : app.redirect_to_sign_in_page()
+                        color : app.theme_color_dark
+            
+                MDWidget:
+                    # md_bg_color : [1, 0, 1, 1]
+                    size_hint : (1, 0.5)
+            
+            # MDWidget:
     
     MDScreen:
         
@@ -195,7 +682,7 @@ MDScreenManager:
                                                 MDBoxLayout:
                                                     oriendtaion : "vertical"
                                                     spacing : "0dp"
-                                                    padding : "5dp"
+                                                    padding : "20dp"
                                                     # md_bg_color : [0.5, 0, 0.5, 1]
 
                                                     MDIcon:
@@ -253,7 +740,7 @@ MDScreenManager:
                                                 MDBoxLayout:
                                                     oriendtaion : "vertical"
                                                     spacing : "0dp"
-                                                    padding : "5dp"
+                                                    padding : "20dp"
                                                     # md_bg_color : [0.5, 0, 0.5, 1]
 
                                                     MDIcon:
@@ -409,6 +896,8 @@ MDScreenManager:
                         icon_color : [0.7, 0, 0, 1]
                         focus_color: app.theme_color_light
                         selected_color: [1, 0, 0, 1]
+                        on_release : app.logout()
+    
         
 """
 
@@ -416,6 +905,8 @@ class App(MDApp):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
+        self.domain = DOMAIN
         
         self.theme_color_dark = "#512da8"
         self.theme_color_light = "#D1C4E9"
@@ -462,6 +953,495 @@ class App(MDApp):
             print("[INFO] Camera pre-initialized")
         except Exception as e:
             print(f"[WARNING] Camera pre-init failed: {e}")
+
+        self.session_id = None
+        self.csrf_token = None
+    
+    def show_hide_sign_in_password(self):
+
+        if self.root.ids.sign_in_show_password_checkbox.active:
+            self.root.ids.sign_in_password.password = False
+        else:
+            self.root.ids.sign_in_password.password = True
+
+    def redirect_to_reset_password_page(self):
+
+        self.root.transition = MDSlideTransition()
+        self.root.transition.direction = "left"
+        self.root.current = "password_reset"
+    
+    
+    def redirect_to_sign_up_page(self):
+        self.root.transition = MDSlideTransition()
+        self.root.transition.direction = "left"
+        self.root.current = "sign_up"
+    
+    def check_password_strength(self, password):
+        # Check length
+        if len(password) < 8:
+            return False, "Password must be at least 8 characters."
+
+        # Check for uppercase letters
+        if not re.search(r'[A-Z]', password):
+            return False, "Password needs an uppercase letter."
+
+        # Check for lowercase letters
+        if not re.search(r'[a-z]', password):
+            return False, "Password needs a lowercase letter."
+
+        # Check for digits
+        if not re.search(r'[0-9]', password):
+            return False, "Password needs a digit."
+
+        # Check for special characters
+        if not re.search(r'[\W_]', password):
+            return False, "Password needs a special character."
+
+        return True, "Password is strong."
+    
+    def reset_password_send_otp(self):
+        if (self.root.ids.reset_password_username.text == ""):
+            MDSnackbar(
+                MDLabel(text="Username is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.reset_password_email.text == ""):
+            MDSnackbar(
+                MDLabel(text="Email is required."),
+                duration=1.5
+            ).open()
+            return
+
+        def on_success(request, result):
+            MDSnackbar(
+                MDLabel(text="OTP sent successfully."),
+                duration=1.5
+            ).open()
+
+            self.root.ids.reset_password_send_otp.disabled = False
+            self.root.ids.password_reset_progress.color = "white"
+            self.root.ids.password_reset_progress.stop()
+
+        def on_failure(request, result : dict):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+            
+
+            self.root.ids.reset_password_send_otp.disabled = False
+            self.root.ids.password_reset_progress.color = "white"
+            self.root.ids.password_reset_progress.stop()
+
+        url = self.domain + "api/generate_reset_password_otp/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json'
+        }
+        body = json.dumps(
+            {
+                "username" : self.root.ids.reset_password_username.text,
+                "email" : self.root.ids.reset_password_email.text
+            }
+        )
+
+        UrlRequest(
+            url,
+            on_success = on_success,
+            req_headers = headers,
+            req_body = body, 
+            on_failure = on_failure
+        )
+
+        self.root.ids.reset_password_send_otp.disabled = True
+        self.root.ids.password_reset_progress.color = self.theme_color_dark
+        self.root.ids.password_reset_progress.start()
+    
+    def show_hide_reset_password_password(self):
+        if (self.root.ids.reset_password_show_password_checkbox.active):
+            self.root.ids.reset_password_password.password = False
+            self.root.ids.reset_password_confirm_password.password = False
+        else:
+            self.root.ids.reset_password_password.password = True
+            self.root.ids.reset_password_confirm_password.password = True
+    
+    def reset_password(self):
+        if (self.root.ids.reset_password_username.text == ""):
+            MDSnackbar(
+                MDLabel(text="Username is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.reset_password_email.text == ""):
+            MDSnackbar(
+                MDLabel(text="Email is required."),
+                duration=1.5
+            ).open()
+            return
+
+
+        if (self.root.ids.reset_password_otp.text == ""):
+            MDSnackbar(
+                MDLabel(text="OTP is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.reset_password_password.text == ""):
+            MDSnackbar(
+                MDLabel(text="Password is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.reset_password_password.text != self.root.ids.reset_password_confirm_password.text):
+            MDSnackbar(
+                MDLabel(text="Passwords do not match."),
+                duration=1.5
+            ).open()
+            return
+
+        is_strong, message = self.check_password_strength(
+            self.root.ids.reset_password_password.text)
+
+        if (not is_strong):
+            MDSnackbar(
+                MDLabel(text=message),
+                duration=1.5
+            ).open()
+            return
+        
+        def on_success(request, result):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+
+            self.root.ids.reset_password.disabled = False
+            self.root.ids.password_reset_progress.color = "white"
+            self.root.ids.password_reset_progress.stop()
+        
+        def on_failure(request, result : dict):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+            
+            self.root.ids.reset_password.disabled = False
+            self.root.ids.password_reset_progress.color = "white"
+            self.root.ids.password_reset_progress.stop()
+        
+        url = self.domain + "api/reset_password/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json'
+        }
+        body = json.dumps(
+            {
+                "username" : self.root.ids.reset_password_username.text,
+                "email" : self.root.ids.reset_password_email.text,
+                "otp" : self.root.ids.reset_password_otp.text,
+                "new_password" : self.root.ids.reset_password_password.text
+            }
+        )
+
+        UrlRequest(
+            url,
+            on_success = on_success,
+            req_headers = headers,
+            req_body = body, 
+            on_failure = on_failure
+        )
+
+        self.root.ids.reset_password.disabled = True
+        self.root.ids.password_reset_progress.color = self.theme_color_dark
+        self.root.ids.password_reset_progress.start()
+    
+    def show_hide_sign_up_password(self):
+
+        if (self.root.ids.sign_up_show_password_checkbox.active):
+            self.root.ids.sign_up_password.password = False
+            self.root.ids.sign_up_confirm_password.password = False
+        else:
+            self.root.ids.sign_up_password.password = True
+            self.root.ids.sign_up_confirm_password.password = True
+    
+    def sign_up_send_otp(self):
+
+        if (self.root.ids.sign_up_email.text == ""):
+            MDSnackbar(
+                MDLabel(text="Email is required."),
+                duration=1.5
+            ).open()
+            return
+
+        def on_success(request, result):
+            MDSnackbar(
+                MDLabel(text="OTP sent successfully."),
+                duration=1.5
+            ).open()
+
+            self.root.ids.sign_up_send_otp.disabled = False
+            self.root.ids.sign_up_progress.color = "white"
+            self.root.ids.sign_up_progress.stop()
+            
+        
+        def on_failure(request, result : dict):
+            
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0][0]),
+                duration=1.5
+            ).open()
+            
+            self.root.ids.sign_up_send_otp.disabled = False
+            self.root.ids.sign_up_progress.color = "white"
+            self.root.ids.sign_up_progress.stop()
+            
+
+        url = self.domain + "api/generate_registration_otp/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json'
+        }
+        body = json.dumps(
+            {
+                "email" : self.root.ids.sign_up_email.text
+            }
+        )
+
+        UrlRequest(
+            url,
+            on_success = on_success,
+            req_headers = headers,
+            req_body = body, 
+            on_failure = on_failure
+        )
+
+        self.root.ids.sign_up_send_otp.disabled = True
+        self.root.ids.sign_up_progress.color = self.theme_color_dark
+        self.root.ids.sign_up_progress.start()
+        
+    
+    def sign_up(self):
+
+        if (self.root.ids.sign_up_username.text == ""):
+            MDSnackbar(
+                MDLabel(text="Username is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.sign_up_password.text == ""):
+            MDSnackbar(
+                MDLabel(text="Password is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.sign_up_password.text != self.root.ids.sign_up_confirm_password.text):
+            MDSnackbar(
+                MDLabel(text="Passwords do not match."),
+                duration=1.5
+            ).open()
+            return
+
+        is_strong, message = self.check_password_strength(
+            self.root.ids.sign_up_password.text)
+
+        if (not is_strong):
+            MDSnackbar(
+                MDLabel(text=message),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.sign_up_email.text == ""):
+            MDSnackbar(
+                MDLabel(text="Email is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.sign_up_otp.text == ""):
+            MDSnackbar(
+                text="OTP is required.",
+                duration=1.5
+            ).open()
+            return
+        
+        def on_success(request, result):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+
+            self.root.ids.sign_up.disabled = False
+            self.root.ids.sign_up_progress.color = "white"
+            self.root.ids.sign_up_progress.stop()
+            
+        
+        def on_failure(request, result : dict):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+            
+            self.root.ids.sign_up.disabled = False
+            self.root.ids.sign_up_progress.color = "white"
+            self.root.ids.sign_up_progress.stop()
+            
+
+        url = self.domain + "api/registration/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json'
+        }
+        
+        body = json.dumps(
+            {
+                "username" : self.root.ids.sign_up_username.text,
+                "password" : self.root.ids.sign_up_password.text,                
+                "email" : self.root.ids.sign_up_email.text,
+                "otp" : self.root.ids.sign_up_otp.text
+            }
+        )
+
+        UrlRequest(
+            url,
+            on_success = on_success,
+            req_headers = headers,
+            req_body = body, 
+            on_failure = on_failure
+        )
+
+        self.root.ids.sign_up.disabled = True
+        self.root.ids.sign_up_progress.color = self.theme_color_dark
+        self.root.ids.sign_up_progress.start()
+    
+    def redirect_to_sign_in_page(self):
+
+        self.root.transition = MDSlideTransition()
+        self.root.transition.direction = "right"
+        self.root.current = "sign_in"
+    
+    def sign_in(self):
+        if (self.root.ids.sign_in_username.text == ""):
+            MDSnackbar(
+                MDLabel(text="Username is required."),
+                duration=1.5
+            ).open()
+            return
+
+        if (self.root.ids.sign_in_password.text == ""):
+            MDSnackbar(
+                MDLabel(text="Password is required."),
+                duration=1.5
+            ).open()
+            return
+
+        def on_success(request, result):
+
+            headers = request.resp_headers
+            cookies = headers.get('Set-Cookie', '')
+            for part in cookies.split(';'):
+                if('sessionid=' in part):
+                    sessionid = part.split('sessionid=')[1]
+                if('csrftoken=' in part):
+                    csrftoken = part.split('csrftoken=')[1]
+
+            self.session_id = sessionid
+            self.csrf_token = csrftoken
+
+            self.root.transition = MDSlideTransition()
+            self.root.transition.direction = "right"
+            self.root.current = "home"
+            
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+
+            self.root.ids.sign_in.disabled = False
+            self.root.ids.sign_in_progress.color = "white"
+            self.root.ids.sign_in_progress.stop()
+            
+        
+        def on_failure(request, result : dict):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+            
+            self.root.ids.sign_in.disabled = False
+            self.root.ids.sign_in_progress.color = "white"
+            self.root.ids.sign_in_progress.stop()
+            
+
+        url = self.domain + "api/login/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json'
+        }
+        
+        body = json.dumps(
+            {
+                "username" : self.root.ids.sign_in_username.text,
+                "password" : self.root.ids.sign_in_password.text,                
+            }
+        )
+
+        UrlRequest(
+            url,
+            on_success = on_success,
+            req_headers = headers,
+            req_body = body, 
+            on_failure = on_failure
+        )
+
+        self.root.ids.sign_in.disabled = True
+        self.root.ids.sign_in_progress.color = self.theme_color_dark
+        self.root.ids.sign_in_progress.start()
+    
+    def logout(self):
+        
+        def on_success(request, result):
+            self.session_id = None
+            self.csrf_token = None
+
+            self.root.transition = MDSlideTransition()
+            self.root.transition.direction = "left"
+            self.root.current = "sign_in"
+            
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+        
+        def on_failure(request, result : dict):
+            MDSnackbar(
+                MDLabel(text = list(result.values())[0]),
+                duration=1.5
+            ).open()
+
+        url = self.domain + "api/logout/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json',
+            'Cookie' : f'sessionid={self.session_id}; csrftoken={self.csrf_token}',
+            "X-CSRFToken": self.csrf_token
+        }
+        
+        UrlRequest(
+            url,
+            req_headers = headers,
+            on_success = on_success,
+            on_failure = on_failure,
+            method = "POST"
+        )
+
 
     def print_line(self, n):
         for _ in range(n):
@@ -701,6 +1681,11 @@ class App(MDApp):
             self.root.ids.count_lock_icon.color = self.dim_gray
 
             self.root.ids.content_label.text = ""
+    
+    def temp(self):
+        self.root.transition = MDSlideTransition()
+        self.root.transition.direction = "right"
+        self.root.current = "home"
 
     def build(self):
         return Builder.load_string(UI)
