@@ -6,4 +6,6 @@ urlpatterns = [
     path("registration/", RegistrationAPIView.as_view(), name = "registration"),
     path("login/", LoginAPIView.as_view(), name = "login"),
     path("logout/", LogoutAPIView.as_view(), name = "logout"),
+    path("generate_reset_password_otp/", GenerateResetPasswordAPIView.as_view(), name = "generate_reset_password_otp"),
+    path("reset_password/", ResetPasswordAPIView.as_view(), name = "reset_password"),
 ]

@@ -4,7 +4,7 @@ from rest_framework import status
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 
-from api.models import RegistrationOtp
+from api.models import RegistrationOtp, ResetPasswordOtp
 from random import randint
 from .mail_sender import Email
 from .serializers import *
@@ -88,5 +88,68 @@ class LogoutAPIView(APIView):
 
     def post(self, request):
 
+        if(not request.user.is_authenticated):
+            return Response({"message" : "User is not authenticated!"}, status = status.HTTP_400_BAD_REQUEST)
+
         logout(request)
         return Response({"message" : "User logged out successfully."}, status = status.HTTP_200_OK)
+    
+class GenerateResetPasswordAPIView(APIView):
+
+    def post(self, request):
+        
+        serializers = GenerateResetPasswordOtpSerializer(data = request.data)
+
+        if(not serializers.is_valid()):
+            return Response(serializers.errors, status = status.HTTP_400_BAD_REQUEST)
+        
+        user = User.objects.filter(username = request.data["username"], email = request.data["email"]).first()
+
+        if(not user):
+            return Response({"message" : "Invalid username or email!"}, status = status.HTTP_400_BAD_REQUEST)
+        
+        email = Email()
+        otp = randint(100000, 999999)
+        try:
+            email.send_email(
+                    subject = "Reset Password OTP",
+                    body = "Your Reset Password OTP is " + str(otp),
+                    to_email = request.data["email"]
+                )
+            email.close()
+        except Exception as e:
+            print(e)
+        
+        ResetPasswordOtp.objects.update_or_create(
+            email = request.data["email"],
+            defaults = {
+                "otp" : otp
+            }
+        )
+
+        return Response({"message" : "OTP sent successfully"}, status=status.HTTP_200_OK)
+
+
+class ResetPasswordAPIView(APIView):
+
+    def post(self, request):
+
+        serializers = ResetPasswordSerializer(data = request.data)
+
+        if(not serializers.is_valid()):
+            return Response(serializers.errors, status = status.HTTP_400_BAD_REQUEST)
+        
+        user = User.objects.filter(username = request.data["username"], email = request.data["email"]).first()
+
+        if(not user):
+            return Response({"message" : "Invalid username or email!"}, status = status.HTTP_400_BAD_REQUEST)
+        
+        otp = ResetPasswordOtp.objects.filter(email = request.data["email"]).first()
+
+        if(not otp or otp.otp != request.data["otp"]):
+            return Response({"message" : "Invalid OTP!"}, status = status.HTTP_400_BAD_REQUEST)
+        
+        user.set_password(request.data["new_password"])
+        user.save()
+
+        return Response({"message" : "Password reset successfully."}, status=status.HTTP_200_OK)
