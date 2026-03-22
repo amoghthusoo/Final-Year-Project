@@ -15,12 +15,12 @@ import cv2
 from camera import Camera
 from hand_detector import HandDetector
 from sign_detector import SignDetector
-from llm import LLM
 import pyautogui as pag
 import threading
 from functools import partial
 import json
 import re
+import os
 
 DEBUG = False
 DOMAIN = "http://127.0.0.1:8000/"
@@ -30,6 +30,23 @@ Window.fullscreen = "auto"
 UI = """
 
 MDScreenManager:
+
+    MDScreen:
+        
+        MDLabel:
+            text : "Signing you in..."
+            halign : "center"
+            font_size : "20sp"
+            bold : True
+
+        MDProgressBar:
+            id: signing_you_in_progress
+            color : app.theme_color_dark
+            size_hint : (0.7, None)
+            type: "determinate"
+            running_duration: 0.5
+            catching_duration: 1
+            pos_hint : {"center_x" : 0.5, "center_y" : 0.45}
 
     MDScreen:
 
@@ -46,7 +63,7 @@ MDScreenManager:
                 id : home_screen_top_app_bar
                 title : "Sign in"
                 anchor_title : "left"
-                left_action_items : [["menu", lambda x : app.temp()]]
+                # left_action_items : [["menu", lambda x : app.temp()]]
                 md_bg_color : app.theme_color_dark
                 elevation : 0
             
@@ -940,7 +957,6 @@ class App(MDApp):
         self.cam = Camera(width = self.frame_width, height = self.frame_height)
         
         self.detector = HandDetector(max_num_hands = 2, frame_width = self.frame_width, frame_height = self.frame_height)
-        self.llm = LLM()
 
         self.left_hand_map = {
             1 : "Technology",
@@ -973,8 +989,60 @@ class App(MDApp):
         except Exception as e:
             print(f"[WARNING] Camera pre-init failed: {e}")
 
-        self.session_id = None
-        self.csrf_token = None
+        self.session_id = ""
+        self.csrf_token = ""
+
+
+        session_file_path = "session.json"
+        if(not os.path.exists(session_file_path)):
+            with open(session_file_path, "w") as f:
+                json.dump({"session_id" : self.session_id, "csrf_token" : self.csrf_token}, f)
+        
+        else:
+            with open(session_file_path, "r") as f:
+                session_data = json.load(f)
+                self.session_id = session_data.get("session_id", "")
+                self.csrf_token = session_data.get("csrf_token", "")
+    
+    def signing_you_in(self):
+        self.root.ids.signing_you_in_progress.start()
+
+        def on_success(request, result):
+
+            self.root.ids.signing_you_in_progress.stop()
+
+            if(result["is_logged_in"]):
+                self.root.transition = MDSlideTransition()
+                self.root.transition.direction = "up"
+                self.root.current = "home"
+            
+            else:
+                self.root.transition = MDSlideTransition()
+                self.root.transition.direction = "left"
+                self.root.current = "sign_in"
+        
+        def on_failure(request, result):
+            self.root.ids.signing_you_in_progress.stop()
+
+            self.root.transition = MDSlideTransition()
+            self.root.transition.direction = "left"
+            self.root.current = "sign_in"
+        
+        url = self.domain + "api/is_logged_in/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json',
+            'Cookie' : f'sessionid={self.session_id}; csrftoken={self.csrf_token}',
+            'X-CSRFToken': self.csrf_token
+        }
+
+        UrlRequest(
+            url,
+            req_headers = headers,
+            on_success = on_success,
+            on_failure = on_failure,
+            method = "POST"
+        )
     
     def show_hide_sign_in_password(self):
 
@@ -1374,6 +1442,9 @@ class App(MDApp):
             self.session_id = sessionid
             self.csrf_token = csrftoken
 
+            with open("session.json", "w") as f:
+                json.dump({"session_id" : self.session_id, "csrf_token" : self.csrf_token}, f)
+
             self.root.transition = MDSlideTransition()
             self.root.transition.direction = "right"
             self.root.current = "home"
@@ -1427,8 +1498,12 @@ class App(MDApp):
     def logout(self):
         
         def on_success(request, result):
-            self.session_id = None
-            self.csrf_token = None
+            self.session_id = ""
+            self.csrf_token = ""
+
+            with open("session.json", "w") as f:
+                json.dump({"session_id" : self.session_id, "csrf_token" : self.csrf_token}, f)
+
 
             self.root.transition = MDSlideTransition()
             self.root.transition.direction = "left"
@@ -1450,7 +1525,7 @@ class App(MDApp):
             'Content-type': 'application/json',
             'Accept': 'application/json',
             'Cookie' : f'sessionid={self.session_id}; csrftoken={self.csrf_token}',
-            "X-CSRFToken": self.csrf_token
+            'X-CSRFToken': self.csrf_token
         }
         
         UrlRequest(
@@ -1470,84 +1545,72 @@ class App(MDApp):
     def display_text(self, frame, text, org, font = cv2.FONT_HERSHEY_DUPLEX, font_scale = 1, color = (0, 0, 255), thickness = 2):
         cv2.putText(frame, text, org, font, font_scale, color, thickness, cv2.LINE_AA)        
 
-    def fetch_news_thread(self, category, count):
-        try:
-            response = self.llm.generate_response(f"""
-                Show me the top {self.control_dict["news_count"]} latest news in the "{self.control_dict["category"]}" category from India.
-                
-                Each item should be printed in this exact format:
+    def fetch_news(self, category, count):
+        
+        url = self.domain + "api/fetch_news/"
+        headers = {
+            'Content-type': 'application/json',
+            'Accept': 'application/json',
+            'Cookie' : f'sessionid={self.session_id}; csrftoken={self.csrf_token}',
+            'X-CSRFToken': self.csrf_token
+        }
 
-                1. [title]
-                Summary: <one sentence>
+        body = json.dumps(
+            {
+                "category" : category,
+                "news_count" : count
+            }
+        )
 
-                2. [title]
-                Summary: <one sentence>
+        def on_success(request, result):
 
-                3. ...
-
-                Do NOT include links or timestamps.
-                Only include the title and a one-sentence summary.
-                Print a blank line between items.
-                """
-            )
-
-            # print()
-            # print("\033c", end="")
-            # self.print_line(175)
-            # print(response)
-            # self.print_line(175)
-            # print()
-
-            # pag.hotkey("win","down")
-            
-            # self.control_dict["thread_lock"] = False
             self.control_dict["master_lock"] = False
             self.control_dict["category_lock"] = False 
             self.control_dict["news_count_lock"] = False
+
+            self.root.ids.content_fetch_spinner.active = False
+            self.root.ids.content_fetch_card.opacity = 0
+            self.root.ids.content_label.text = result["news"]
+
+        def on_failure(request, result):
+            self.root.ids.content_fetch_spinner.active = False
+            self.root.ids.content_fetch_card.opacity = 0
             
-            Clock.schedule_once(partial(self.content_fetch_on_success, response))
-        
-        except Exception as e:
-            if(DEBUG):
-                print(e)
-            Clock.schedule_once(self.content_fetch_on_failure)
-        
+            def dismiss(btn):
+                self.control_dict["master_lock"] = False
+                self.control_dict["category_lock"] = False 
+                self.control_dict["news_count_lock"] = False
+                dialog.dismiss()
+            
 
-    def content_fetch_on_success(self, response, dt):
-        self.root.ids.content_fetch_spinner.active = False
-        self.root.ids.content_fetch_card.opacity = 0
-        self.root.ids.content_label.text = response
+            
+            dialog = MDDialog(
+                    title = "Something went wrong!",
+                    text = "Please check your internet connection and try again.",
+                    buttons=[
+                        MDFlatButton(
+                            text="CANCEL",
+                            theme_text_color = "Custom",
+                            text_color = "white",
+                            md_bg_color = self.theme_color_dark,
+                            on_release = dismiss
+                        ),
+                    ],
+                    auto_dismiss = False,
+                )
+            
+            dialog.open()
 
-    def content_fetch_on_failure(self, dt):
+        UrlRequest(
+            url,
+            req_headers = headers,
+            req_body = body,
+            on_success = on_success,
+            on_failure = on_failure
+        )
 
-        self.root.ids.content_fetch_spinner.active = False
-        self.root.ids.content_fetch_card.opacity = 0
-        
-        def dismiss(btn):
-            # self.control_dict["thread_lock"] = False
-            self.control_dict["master_lock"] = False
-            self.control_dict["category_lock"] = False 
-            self.control_dict["news_count_lock"] = False
-            dialog.dismiss()
-        
 
         
-        dialog = MDDialog(
-                title = "Something went wrong!",
-                text = "Please check your internet connection and try again.",
-                buttons=[
-                    MDFlatButton(
-                        text="CANCEL",
-                        theme_text_color = "Custom",
-                        text_color = "white",
-                        md_bg_color = self.theme_color_dark,
-                        on_release = dismiss
-                    ),
-                ],
-                auto_dismiss = False,
-            )
-        
-        dialog.open()
 
     def load_image(self, dt):
         
@@ -1710,6 +1773,8 @@ class App(MDApp):
         return Builder.load_string(UI)
     
     def on_start(self):
+        
+        self.signing_you_in()
         if(DEBUG):
             self.fps_monitor_start()
 

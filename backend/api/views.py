@@ -8,6 +8,11 @@ from api.models import RegistrationOtp, ResetPasswordOtp
 from random import randint
 from .mail_sender import Email
 from .serializers import *
+from llm import LLM
+
+from time import sleep
+
+dt = 3 # delay time in seconds
 
 # Create your views here.
 class GenerateRegistrationOtpAPIView(APIView):
@@ -44,6 +49,8 @@ class RegistrationAPIView(APIView):
 
     def post(self, request):
 
+        sleep(dt)
+
         serializer = RegistrationSerializer(data = request.data)
 
         if(not serializer.is_valid()):
@@ -69,6 +76,8 @@ class RegistrationAPIView(APIView):
 class LoginAPIView(APIView):
 
     def post(self, request):    
+
+        sleep(dt)
         
         serializers = LoginSerializer(data = request.data)
 
@@ -97,6 +106,8 @@ class LogoutAPIView(APIView):
 class GenerateResetPasswordAPIView(APIView):
 
     def post(self, request):
+
+        sleep(dt)
         
         serializers = GenerateResetPasswordOtpSerializer(data = request.data)
 
@@ -134,6 +145,8 @@ class ResetPasswordAPIView(APIView):
 
     def post(self, request):
 
+        sleep(dt)
+
         serializers = ResetPasswordSerializer(data = request.data)
 
         if(not serializers.is_valid()):
@@ -153,3 +166,48 @@ class ResetPasswordAPIView(APIView):
         user.save()
 
         return Response({"message" : "Password reset successfully."}, status=status.HTTP_200_OK)
+
+class IsLoggedInAPIView(APIView):
+
+    def post(self, request):
+
+        sleep(dt)
+
+        if(request.user.is_authenticated):
+            return Response({"is_logged_in" : True}, status = status.HTTP_200_OK)
+        else:
+            return Response({"is_logged_in" : False}, status = status.HTTP_200_OK)
+        
+class FetchNewsAPIView(APIView):
+
+    def post(self, request):
+
+        if(not request.user.is_authenticated):
+            return Response({"message" : "User is not authenticated!"}, status = status.HTTP_400_BAD_REQUEST)
+        
+        llm = LLM()
+
+        try:
+            response = self.llm.generate_response(f"""
+                Show me the top {request.data["news_count"]} latest news in the "{request.data["category"]}" category from India.
+                
+                Each item should be printed in this exact format:
+
+                1. [title]
+                Summary: <one sentence>
+
+                2. [title]
+                Summary: <one sentence>
+
+                3. ...
+
+                Do NOT include links or timestamps.
+                Only include the title and a one-sentence summary.
+                Print a blank line between items.
+                """
+            )
+
+            return Response({"news" : response}, status = status.HTTP_200_OK)
+        
+        except Exception as e:
+            return Response({"message" : "Failed to fetch news."}, status = status.HTTP_400_BAD_REQUEST)

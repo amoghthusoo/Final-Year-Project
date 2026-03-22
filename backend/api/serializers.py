@@ -27,3 +27,7 @@ class ResetPasswordSerializer(serializers.Serializer):
     email = serializers.EmailField()
     otp = serializers.CharField(max_length = 6)
     new_password = serializers.CharField(max_length = 64)
+
+class FetchNewsSerializer(serializers.Serializer):
+    category = serializers.CharField(max_length = 256)
+    news_count = serializers.IntegerField(min_value = 1, max_value = 5)
