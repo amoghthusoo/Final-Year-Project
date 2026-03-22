@@ -8,7 +8,7 @@ from api.models import RegistrationOtp, ResetPasswordOtp
 from random import randint
 from .mail_sender import Email
 from .serializers import *
-from llm import LLM
+from .llm import LLM
 
 from time import sleep
 
@@ -188,7 +188,7 @@ class FetchNewsAPIView(APIView):
         llm = LLM()
 
         try:
-            response = self.llm.generate_response(f"""
+            response = llm.generate_response(f"""
                 Show me the top {request.data["news_count"]} latest news in the "{request.data["category"]}" category from India.
                 
                 Each item should be printed in this exact format:

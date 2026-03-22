@@ -30,4 +30,4 @@ class ResetPasswordSerializer(serializers.Serializer):
 
 class FetchNewsSerializer(serializers.Serializer):
     category = serializers.CharField(max_length = 256)
-    news_count = serializers.IntegerField(min_value = 1, max_value = 5)
+    news_count = serializers.CharField(max_length = 1)

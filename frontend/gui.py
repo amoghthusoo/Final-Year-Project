@@ -1582,8 +1582,6 @@ class App(MDApp):
                 self.control_dict["news_count_lock"] = False
                 dialog.dismiss()
             
-
-            
             dialog = MDDialog(
                     title = "Something went wrong!",
                     text = "Please check your internet connection and try again.",
@@ -1609,8 +1607,6 @@ class App(MDApp):
             on_failure = on_failure
         )
 
-
-        
 
     def load_image(self, dt):
         
@@ -1727,13 +1723,8 @@ class App(MDApp):
             self.root.ids.content_fetch_spinner.active = True
             self.root.ids.content_fetch_card.opacity = 1
             
-            
             self.control_dict["thread_lock"] = True
-            threading.Thread(
-                target = self.fetch_news_thread,
-                args = (self.control_dict["category"], self.control_dict["news_count"]),
-                daemon = True, 
-            ).start()
+            self.fetch_news(self.control_dict["category"], self.control_dict["news_count"])
             
         buffer = cv2.flip(frame, 0).tostring()
         texture = Texture.create(size = (frame.shape[1], frame.shape[0]), colorfmt = "bgr")
