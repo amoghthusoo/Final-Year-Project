@@ -265,8 +265,8 @@ MDScreenManager:
                             on_release : app.reset_password_send_otp()
                             md_bg_color : app.theme_color_dark
 
-                            md_bg_color_disabled : app.theme_color_dark
-                            disabled_color : [1, 1, 1, 0]
+                            # md_bg_color_disabled : app.theme_color_dark
+                            # disabled_color : [1, 1, 1, 0]
                         
                             elevation : 0
                             shadow_softness : 80
@@ -341,8 +341,8 @@ MDScreenManager:
                         on_release : app.reset_password()
                         md_bg_color : app.theme_color_dark
 
-                        md_bg_color_disabled : app.theme_color_dark
-                        disabled_color : [1, 1, 1, 0]
+                        # md_bg_color_disabled : app.theme_color_dark
+                        # disabled_color : [1, 1, 1, 0]
 
                         elevation : 0
                         shadow_softness : 80
@@ -1210,6 +1210,16 @@ class App(MDApp):
             self.root.ids.reset_password.disabled = False
             self.root.ids.password_reset_progress.color = "white"
             self.root.ids.password_reset_progress.stop()
+
+            self.root.ids.reset_password_username.text = ""
+            self.root.ids.reset_password_email.text = ""
+            self.root.ids.reset_password_otp.text = ""
+            self.root.ids.reset_password_password.text = ""
+            self.root.ids.reset_password_confirm_password.text = ""
+
+            self.root.transition = MDSlideTransition()
+            self.root.transition.direction = "right"
+            self.root.current = "sign_in"
         
         def on_failure(request, result : dict):
             MDSnackbar(
@@ -1369,6 +1379,15 @@ class App(MDApp):
             self.root.ids.sign_up_progress.color = "white"
             self.root.ids.sign_up_progress.stop()
             
+            self.root.ids.sign_up_username.text = ""
+            self.root.ids.sign_up_password.text = ""
+            self.root.ids.sign_up_confirm_password.text = ""             
+            self.root.ids.sign_up_email.text = ""
+            self.root.ids.sign_up_otp.text = ""
+
+            self.root.transition = MDSlideTransition()
+            self.root.transition.direction = "right"
+            self.root.current = "sign_in"
         
         def on_failure(request, result : dict):
             MDSnackbar(
