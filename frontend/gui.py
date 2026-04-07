@@ -1227,9 +1227,9 @@ class App(MDApp):
         self.dim_gray = "#696969"
         # self.theme_font = FONT
 
-        self.frame_rate = 24
-        self.frame_width = 640
-        self.frame_height = 360
+        self.frame_rate = 48
+        self.frame_width = 1280
+        self.frame_height = 800
         self.cam = Camera(width = self.frame_width, height = self.frame_height)
         
         self.detector = HandDetector(max_num_hands = 2, frame_width = self.frame_width, frame_height = self.frame_height)
@@ -1260,7 +1260,7 @@ class App(MDApp):
         }
 
         self.left_hand_gesture_map = {
-        
+            1 : "Cursor",
         }
 
         self.right_hand_gesture_map = {
@@ -1273,9 +1273,16 @@ class App(MDApp):
 
         self.gesture_control_dict = {
             "current_gesture" : None,
-            "current_gesture_lock" : False
+            "current_gesture_lock" : False,
+            "left_click_lock" : False,
+            "right_click_lock" : False
         }
 
+        screen_width, screen_height = pag.size()
+        self.scaling_factor_x = screen_width / self.frame_width
+        self.scaling_factor_y = screen_height / self.frame_height
+        
+        print(self.scaling_factor_x, self.scaling_factor_y)
 
         try:
             _ = self.cam.get_frame()
@@ -2080,24 +2087,67 @@ class App(MDApp):
         landmarks_dict = self.detector.get_landmark_dict()
 
         if(SignDetector.detect_right_one(landmarks_dict)):
-            self.gesture_control_dict["current_gesture"] = f"1. {self.right_hand_gesture_map[1]}" 
+
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"1. {self.right_hand_gesture_map[1]}" 
         
         elif(SignDetector.detect_right_two(landmarks_dict)):
-            self.gesture_control_dict["current_gesture"] = f"2. {self.right_hand_gesture_map[2]}"
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"2. {self.right_hand_gesture_map[2]}"
         
         elif(SignDetector.detect_right_three(landmarks_dict)):
-            self.gesture_control_dict["current_gesture"] = f"3. {self.right_hand_gesture_map[3]}"
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"3. {self.right_hand_gesture_map[3]}"
         
         elif(SignDetector.detect_right_four(landmarks_dict)):
-            self.gesture_control_dict["current_gesture"] = f"4. {self.right_hand_gesture_map[4]}"
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"4. {self.right_hand_gesture_map[4]}"
         
         elif(SignDetector.detect_right_five(landmarks_dict)):
-            self.gesture_control_dict["current_gesture"] = f"5. {self.right_hand_gesture_map[5]}"
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"5. {self.right_hand_gesture_map[5]}"
+        
         
         elif(SignDetector.detect_right_thumbs_up(landmarks_dict)):
 
             if(self.gesture_control_dict["current_gesture"] is not None):
                 self.gesture_control_dict["current_gesture_lock"] = True
+
+                self.root.ids.action_lock_icon.icon = "lock"
+                self.root.ids.action_lock_icon.color = self.theme_color_dark
+
+        elif(SignDetector.detect_right_thumbs_down(landmarks_dict)):
+
+            self.gesture_control_dict["current_gesture_lock"] = False
+
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
+
+        if(SignDetector.detect_left_one(landmarks_dict)):
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"6. {self.left_hand_gesture_map[1]}"
+        
+        elif(SignDetector.detect_left_thumbs_up(landmarks_dict)):
+
+            if(self.gesture_control_dict["current_gesture"] is not None):
+                self.gesture_control_dict["current_gesture_lock"] = True
+
+                self.root.ids.action_lock_icon.icon = "lock"
+                self.root.ids.action_lock_icon.color = self.theme_color_dark
+        
+        elif(SignDetector.detect_left_thumbs_down(landmarks_dict)):
+
+            self.gesture_control_dict["current_gesture_lock"] = False
+
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
+        
+
 
         self.root.ids.action_label.text = str(self.gesture_control_dict["current_gesture"])
 
@@ -2118,6 +2168,9 @@ class App(MDApp):
             self.gesture_control_dict["current_gesture"] = None
             self.gesture_control_dict["current_gesture_lock"] = False
 
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
+
         # Restore
         elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"2. {self.right_hand_gesture_map[2]}"):
             
@@ -2135,6 +2188,9 @@ class App(MDApp):
             self.gesture_control_dict["current_gesture"] = None
             self.gesture_control_dict["current_gesture_lock"] = False
 
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
+
         # Maximize
         elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"3. {self.right_hand_gesture_map[3]}"):
             
@@ -2148,6 +2204,9 @@ class App(MDApp):
 
             self.gesture_control_dict["current_gesture"] = None
             self.gesture_control_dict["current_gesture_lock"] = False
+
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
         
         # Close
         elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"4. {self.right_hand_gesture_map[4]}"):
@@ -2162,25 +2221,76 @@ class App(MDApp):
 
             self.gesture_control_dict["current_gesture"] = None
             self.gesture_control_dict["current_gesture_lock"] = False
+
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
         
         # Task Switch
         elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"5. {self.right_hand_gesture_map[5]}"):
-            
-            # window_circular_queue = []
-            # windows = pwa.Desktop(backend="uia").windows()
-            
-            # for window in windows:
-            #     title = window.window_text()
-            #     if(title not in {"Program Manager", "Taskbar"}):
-            #         window_circular_queue.append((title, window))
-            
-            # print(window_circular_queue)
 
             pag.hotkey('alt', 'esc')
             
             self.gesture_control_dict["current_gesture"] = None
             self.gesture_control_dict["current_gesture_lock"] = False
 
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
+        
+        elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"6. {self.left_hand_gesture_map[1]}"):
+            
+            try:
+                if(landmarks_dict["right"]["tt"][0] < landmarks_dict["right"]["it"][0]):
+                    x = round(landmarks_dict["right"]["it"][0] * self.scaling_factor_x)
+                    y = round(landmarks_dict["right"]["it"][1] * self.scaling_factor_y)
+                    pag.moveTo(x, y)
+                    # self.root.ids.gesture_label.text = f"(x -> {x}, y -> {y})"
+            except:
+                pass
+            
+            try:
+                if(not self.gesture_control_dict["left_click_lock"] and landmarks_dict["right"]["it"][1] > landmarks_dict["right"]["im"][1]):
+                    self.gesture_control_dict["left_click_lock"] = True
+                    
+                    self.root.ids.sub_action_label.text = "Left Click"
+                    self.root.ids.sub_action_lock_icon.icon = "lock"
+                    self.root.ids.sub_action_lock_icon.color = self.theme_color_dark
+            except:
+                pass
+            
+            try:        
+                if(self.gesture_control_dict["left_click_lock"] and landmarks_dict["right"]["it"][1] < landmarks_dict["right"]["im"][1]):
+                    pag.click()
+                    self.gesture_control_dict["left_click_lock"] = False
+                    
+                    self.root.ids.sub_action_label.text = "None"
+                    self.root.ids.sub_action_lock_icon.icon = "lock-open"
+                    self.root.ids.sub_action_lock_icon.color = self.dim_gray
+                
+            except:
+                pass
+            
+            try:
+                if(not self.gesture_control_dict["right_click_lock"] and landmarks_dict["right"]["mt"][1] > landmarks_dict["right"]["mm"][1]):
+                    self.gesture_control_dict["right_click_lock"] = True
+                    
+                    self.root.ids.sub_action_label.text = "Right Click"
+                    self.root.ids.sub_action_lock_icon.icon = "lock"
+                    self.root.ids.sub_action_lock_icon.color = self.theme_color_dark
+            except:
+                pass
+            
+            try:        
+                if(self.gesture_control_dict["right_click_lock"] and landmarks_dict["right"]["mt"][1] < landmarks_dict["right"]["mm"][1]):
+                    pag.rightClick()
+                    self.gesture_control_dict["right_click_lock"] = False
+                    
+                    self.root.ids.sub_action_label.text = "None"
+                    self.root.ids.sub_action_lock_icon.icon = "lock-open"
+                    self.root.ids.sub_action_lock_icon.color = self.dim_gray
+                
+            except:
+                pass
+            
         buffer = cv2.flip(frame, 0).tostring()
         texture = Texture.create(size = (frame.shape[1], frame.shape[0]), colorfmt = "bgr")
         texture.blit_buffer(buffer, colorfmt = "bgr", bufferfmt = "ubyte")
