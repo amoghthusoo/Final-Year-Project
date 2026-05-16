@@ -25,6 +25,12 @@ import pyautogui as pag
 import pygetwindow as pgw
 import pywinauto as pwa
 
+from utils import Utils
+
+from ctypes import cast, POINTER
+from comtypes import CLSCTX_ALL
+from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+
 DEBUG = True
 DOMAIN = "http://127.0.0.1:8000/"
 
@@ -1259,9 +1265,6 @@ class App(MDApp):
             "thread_lock" : False,
         }
 
-        self.left_hand_gesture_map = {
-            1 : "Cursor",
-        }
 
         self.right_hand_gesture_map = {
             1 : "Minimize",
@@ -1271,11 +1274,17 @@ class App(MDApp):
             5 : "Task Switch",
         }
 
+        self.left_hand_gesture_map = {
+            1 : "Cursor",
+            2 : "Volume",
+            3 : "Play/Pause",
+        }
+
         self.gesture_control_dict = {
             "current_gesture" : None,
             "current_gesture_lock" : False,
             "left_click_lock" : False,
-            "right_click_lock" : False
+            "right_click_lock" : False,
         }
 
         screen_width, screen_height = pag.size()
@@ -1304,6 +1313,13 @@ class App(MDApp):
                 session_data = json.load(f)
                 self.session_id = session_data.get("session_id", "")
                 self.csrf_token = session_data.get("csrf_token", "")
+        
+
+        devices = AudioUtilities.GetSpeakers()
+        interface = devices.Activate(
+            IAudioEndpointVolume._iid_, CLSCTX_ALL, None
+        )
+        self.volume = cast(interface, POINTER(IAudioEndpointVolume))
     
     def signing_you_in(self):
         self.root.ids.signing_you_in_progress.start()
@@ -1517,7 +1533,6 @@ class App(MDApp):
             self.root.ids.reset_password_otp.text = ""
             self.root.ids.reset_password_password.text = ""
             self.root.ids.reset_password_confirm_password.text = ""
-
             self.root.transition = MDSlideTransition()
             self.root.transition.direction = "right"
             self.root.current = "sign_in"
@@ -2131,6 +2146,16 @@ class App(MDApp):
             
             if(not self.gesture_control_dict["current_gesture_lock"]):
                 self.gesture_control_dict["current_gesture"] = f"6. {self.left_hand_gesture_map[1]}"
+
+        elif(SignDetector.detect_left_two(landmarks_dict)):
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"7. {self.left_hand_gesture_map[2]}"
+
+        elif(SignDetector.detect_left_three(landmarks_dict)):
+            
+            if(not self.gesture_control_dict["current_gesture_lock"]):
+                self.gesture_control_dict["current_gesture"] = f"8. {self.left_hand_gesture_map[3]}"        
         
         elif(SignDetector.detect_left_thumbs_up(landmarks_dict)):
 
@@ -2147,7 +2172,6 @@ class App(MDApp):
             self.root.ids.action_lock_icon.icon = "lock-open"
             self.root.ids.action_lock_icon.color = self.dim_gray
         
-
 
         self.root.ids.action_label.text = str(self.gesture_control_dict["current_gesture"])
 
@@ -2236,6 +2260,7 @@ class App(MDApp):
             self.root.ids.action_lock_icon.icon = "lock-open"
             self.root.ids.action_lock_icon.color = self.dim_gray
         
+        # Cursor
         elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"6. {self.left_hand_gesture_map[1]}"):
             
             try:
@@ -2247,6 +2272,7 @@ class App(MDApp):
             except:
                 pass
             
+            # Left Click
             try:
                 if(not self.gesture_control_dict["left_click_lock"] and landmarks_dict["right"]["it"][1] > landmarks_dict["right"]["im"][1]):
                     self.gesture_control_dict["left_click_lock"] = True
@@ -2256,6 +2282,7 @@ class App(MDApp):
                     self.root.ids.sub_action_lock_icon.color = self.theme_color_dark
             except:
                 pass
+            
             
             try:        
                 if(self.gesture_control_dict["left_click_lock"] and landmarks_dict["right"]["it"][1] < landmarks_dict["right"]["im"][1]):
@@ -2269,6 +2296,7 @@ class App(MDApp):
             except:
                 pass
             
+            # Right Click
             try:
                 if(not self.gesture_control_dict["right_click_lock"] and landmarks_dict["right"]["mt"][1] > landmarks_dict["right"]["mm"][1]):
                     self.gesture_control_dict["right_click_lock"] = True
@@ -2290,6 +2318,43 @@ class App(MDApp):
                 
             except:
                 pass
+        
+        # Volume Control
+        elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"7. {self.left_hand_gesture_map[2]}"):
+            
+            try:
+                
+                p1 = (landmarks_dict["right"]["it"][0], landmarks_dict["right"]["it"][1])
+                p2 = (landmarks_dict["right"]["tt"][0], landmarks_dict["right"]["tt"][1])
+                d = Utils.distance(p1, p2)
+
+
+
+
+                # Define min and max distances based on your testing (adjust as needed)
+                min_d = 30  # Minimum distance (fingers close)
+                max_d = 280  # Maximum distance (fingers spread)
+
+                normalized_d = (d - min_d) / (max_d - min_d)
+                normalized_d = max(0, min(1, normalized_d))  # Clamp to [0, 1]
+                
+                # current = volume.GetMasterVolumeLevelScalar() * 100
+                # print(current)
+
+                self.volume.SetMasterVolumeLevelScalar(normalized_d, None)
+            
+            except:
+                pass
+        
+        elif(self.gesture_control_dict["current_gesture_lock"] and self.gesture_control_dict["current_gesture"] == f"8. {self.left_hand_gesture_map[3]}"):
+            
+            pag.hotkey("space")
+            self.gesture_control_dict["current_gesture"] = None
+            self.gesture_control_dict["current_gesture_lock"] = False
+
+            self.root.ids.action_lock_icon.icon = "lock-open"
+            self.root.ids.action_lock_icon.color = self.dim_gray
+        
             
         buffer = cv2.flip(frame, 0).tostring()
         texture = Texture.create(size = (frame.shape[1], frame.shape[0]), colorfmt = "bgr")
