@@ -31,7 +31,7 @@ from ctypes import cast, POINTER
 from comtypes import CLSCTX_ALL
 from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 
-DEBUG = True
+DEBUG = False
 DOMAIN = "http://127.0.0.1:8000/"
 
 Window.fullscreen = "auto"
@@ -41,522 +41,522 @@ UI = """
 
 MDScreenManager:
 
-    # MDScreen:
+    MDScreen:
         
-    #     MDLabel:
-    #         text : "Signing you in..."
-    #         halign : "center"
-    #         font_size : "20sp"
-    #         bold : True
+        MDLabel:
+            text : "Signing you in..."
+            halign : "center"
+            font_size : "20sp"
+            bold : True
 
-    #     MDProgressBar:
-    #         id: signing_you_in_progress
-    #         color : app.theme_color_dark
-    #         size_hint : (0.7, None)
-    #         type: "determinate"
-    #         running_duration: 0.5
-    #         catching_duration: 1
-    #         pos_hint : {"center_x" : 0.5, "center_y" : 0.45}
+        MDProgressBar:
+            id: signing_you_in_progress
+            color : app.theme_color_dark
+            size_hint : (0.7, None)
+            type: "determinate"
+            running_duration: 0.5
+            catching_duration: 1
+            pos_hint : {"center_x" : 0.5, "center_y" : 0.45}
 
-    # MDScreen:
+    MDScreen:
 
-    #     name : "sign_in"
+        name : "sign_in"
 
-    #     MDBoxLayout:
+        MDBoxLayout:
 
-    #         orientation : "vertical"
-    #         spacing : "0dp"
-    #         # md_bg_color : app.theme_color_light
+            orientation : "vertical"
+            spacing : "0dp"
+            # md_bg_color : app.theme_color_light
 
-    #         MDTopAppBar:
+            MDTopAppBar:
 
-    #             id : home_screen_top_app_bar
-    #             title : "Sign in"
-    #             anchor_title : "left"
-    #             # left_action_items : [["menu", lambda x : app.temp()]]
-    #             md_bg_color : app.theme_color_dark
-    #             elevation : 0
+                id : home_screen_top_app_bar
+                title : "Sign in"
+                anchor_title : "left"
+                # left_action_items : [["menu", lambda x : app.temp()]]
+                md_bg_color : app.theme_color_dark
+                elevation : 0
             
-    #         MDCard:
-    #             # md_bg_color : [1, 0, 0, 1]
-    #             size_hint : (0.35, 1)
-    #             pos_hint : {"center_x" : 0.5, "center_y" : 0.5}
+            MDCard:
+                # md_bg_color : [1, 0, 0, 1]
+                size_hint : (0.35, 1)
+                pos_hint : {"center_x" : 0.5, "center_y" : 0.5}
 
-    #             MDBoxLayout:
+                MDBoxLayout:
 
-    #                 orientation : "vertical"
-    #                 spacing : "20dp"
-    #                 padding : "20dp"
-    #                 # md_bg_color : [0, 0, 1, 1]
+                    orientation : "vertical"
+                    spacing : "20dp"
+                    padding : "20dp"
+                    # md_bg_color : [0, 0, 1, 1]
 
-    #                 MDProgressBar:
-    #                     id: sign_in_progress
-    #                     color : app.theme_color_dark
-    #                     size_hint_y : None
-    #                     type: "determinate"
-    #                     running_duration: 0.5
-    #                     catching_duration: 1
+                    MDProgressBar:
+                        id: sign_in_progress
+                        color : app.theme_color_dark
+                        size_hint_y : None
+                        type: "determinate"
+                        running_duration: 0.5
+                        catching_duration: 1
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : sign_in_username
-    #                     hint_text: "Username"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
+                        id : sign_in_username
+                        hint_text: "Username"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
 
-    #                     icon_right: "account"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "account"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : sign_in_password
-    #                     hint_text: "Enter your password"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
-    #                     password : True
+                        id : sign_in_password
+                        hint_text: "Enter your password"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        password : True
 
-    #                     icon_right: "lock"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "lock"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDBoxLayout:
+                    MDBoxLayout:
 
-    #                     orientation : "horizontal"
-    #                     spacing : "0dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.05)
-    #                     # md_bg_color : [1, 1, 0, 1]
+                        orientation : "horizontal"
+                        spacing : "0dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.05)
+                        # md_bg_color : [1, 1, 0, 1]
 
-    #                     MDCheckbox:
-    #                         id : sign_in_show_password_checkbox
-    #                         size_hint: None, None
-    #                         size: "48dp", "48dp"
-    #                         pos_hint: {'center_x': .1, 'center_y': .8}
-    #                         on_release : app.show_hide_sign_in_password()
-    #                         color_active : app.theme_color_dark
+                        MDCheckbox:
+                            id : sign_in_show_password_checkbox
+                            size_hint: None, None
+                            size: "48dp", "48dp"
+                            pos_hint: {'center_x': .1, 'center_y': .8}
+                            on_release : app.show_hide_sign_in_password()
+                            color_active : app.theme_color_dark
 
-    #                     MDLabel:
-    #                         text : "Show Password"
-    #                         pos_hint : {'center_x': .5, 'center_y': .8}
+                        MDLabel:
+                            text : "Show Password"
+                            pos_hint : {'center_x': .5, 'center_y': .8}
 
                         
-    #                     MDTextButton:
-    #                         text : "Forgot Password?"
-    #                         pos_hint : {'center_x': .5, 'center_y': .8}
-    #                         on_release : app.redirect_to_reset_password_page()
-    #                         color : app.theme_color_dark
+                        MDTextButton:
+                            text : "Forgot Password?"
+                            pos_hint : {'center_x': .5, 'center_y': .8}
+                            on_release : app.redirect_to_reset_password_page()
+                            color : app.theme_color_dark
 
-    #                 MDWidget:
-    #                     # md_bg_color : [1, 0, 1, 1]
-    #                     size_hint : (1, 0.001)
+                    MDWidget:
+                        # md_bg_color : [1, 0, 1, 1]
+                        size_hint : (1, 0.001)
 
-    #                 MDRaisedButton:
+                    MDRaisedButton:
 
-    #                     id : sign_in
-    #                     text : "Sign in"
-    #                     font_size : "18sp"
-    #                     pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
-    #                     on_release : app.sign_in()
-    #                     md_bg_color : app.theme_color_dark
+                        id : sign_in
+                        text : "Sign in"
+                        font_size : "18sp"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                        on_release : app.sign_in()
+                        md_bg_color : app.theme_color_dark
 
-    #                     # md_bg_color_disabled : app.theme_color_dark
-    #                     # disabled_color : [1, 1, 1, 0]
+                        # md_bg_color_disabled : app.theme_color_dark
+                        # disabled_color : [1, 1, 1, 0]
 
-    #                     elevation : 0
-    #                     shadow_softness : 80
-    #                     shadow_softness_size : 2
+                        elevation : 0
+                        shadow_softness : 80
+                        shadow_softness_size : 2
 
-    #                 MDWidget:
-    #                     md_bg_color : app.theme_color_light
-    #                     size_hint : (1, 0.002)
+                    MDWidget:
+                        md_bg_color : app.theme_color_light
+                        size_hint : (1, 0.002)
 
-    #                 MDBoxLayout:
-    #                     orientation : "vertical"
-    #                     spacing : "10dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.1)
-    #                     # md_bg_color : [1, 0, 0, 1]
+                    MDBoxLayout:
+                        orientation : "vertical"
+                        spacing : "10dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.1)
+                        # md_bg_color : [1, 0, 0, 1]
 
-    #                     MDLabel:
-    #                         text : "Don't have an account?"
+                        MDLabel:
+                            text : "Don't have an account?"
 
-    #                     MDTextButton:
-    #                         text : "Sign up"
-    #                         on_release : app.redirect_to_sign_up_page()
-    #                         color : app.theme_color_dark
+                        MDTextButton:
+                            text : "Sign up"
+                            on_release : app.redirect_to_sign_up_page()
+                            color : app.theme_color_dark
                     
 
-    #                 MDWidget:
-    #                     # md_bg_color : [1, 0, 0, 1]
-    #                     size_hint : (1, 0.7)
+                    MDWidget:
+                        # md_bg_color : [1, 0, 0, 1]
+                        size_hint : (1, 0.7)
 
-    #         # MDWidget:
+            # MDWidget:
 
-    # MDScreen:
+    MDScreen:
 
-    #     name : "password_reset"
+        name : "password_reset"
 
-    #     MDBoxLayout:
+        MDBoxLayout:
 
-    #         orientation : "vertical"
-    #         spacing : "0dp"
-    #         # md_bg_color : [1, 0, 0, 1]
+            orientation : "vertical"
+            spacing : "0dp"
+            # md_bg_color : [1, 0, 0, 1]
 
-    #         MDTopAppBar:
+            MDTopAppBar:
 
-    #             id : home_screen_top_app_bar
-    #             title : "Reset Password"
-    #             anchor_title : "left"
-    #             left_action_items : [["arrow-left", lambda x : app.redirect_to_sign_in_page()]]
-    #             md_bg_color : app.theme_color_dark
-    #             elevation : 0
+                id : home_screen_top_app_bar
+                title : "Reset Password"
+                anchor_title : "left"
+                left_action_items : [["arrow-left", lambda x : app.redirect_to_sign_in_page()]]
+                md_bg_color : app.theme_color_dark
+                elevation : 0
             
-    #         MDCard:
-    #             # md_bg_color : [1, 0, 0, 1]
-    #             size_hint : (0.35, 1)
-    #             pos_hint : {"center_x" : 0.5, "center_y" : 0.5}
+            MDCard:
+                # md_bg_color : [1, 0, 0, 1]
+                size_hint : (0.35, 1)
+                pos_hint : {"center_x" : 0.5, "center_y" : 0.5}
 
-    #             MDBoxLayout:
+                MDBoxLayout:
 
-    #                 orientation : "vertical"
-    #                 spacing : "20dp"
-    #                 padding : "20dp"
-    #                 # md_bg_color : [0, 1, 0, 1]
+                    orientation : "vertical"
+                    spacing : "20dp"
+                    padding : "20dp"
+                    # md_bg_color : [0, 1, 0, 1]
 
-    #                 MDProgressBar:
-    #                     id: password_reset_progress
-    #                     color : app.theme_color_dark
-    #                     size_hint_y : None
-    #                     type: "determinate"
-    #                     running_duration: 0.5
-    #                     catching_duration: 1
+                    MDProgressBar:
+                        id: password_reset_progress
+                        color : app.theme_color_dark
+                        size_hint_y : None
+                        type: "determinate"
+                        running_duration: 0.5
+                        catching_duration: 1
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : reset_password_username
-    #                     hint_text: "Username"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
+                        id : reset_password_username
+                        hint_text: "Username"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
 
-    #                     icon_right: "account"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "account"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDBoxLayout:
-    #                     orientation : "horizontal"
-    #                     spacing : "10dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.05)
-    #                     # md_bg_color : [1, 1, 0, 1]
+                    MDBoxLayout:
+                        orientation : "horizontal"
+                        spacing : "10dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.05)
+                        # md_bg_color : [1, 1, 0, 1]
 
-    #                     MDTextField:
+                        MDTextField:
 
-    #                         id : reset_password_email
-    #                         hint_text: "Enter your email"
-    #                         mode: "rectangle"
-    #                         line_color_focus : app.theme_color_dark
-    #                         hint_text_color_focus : app.theme_color_dark
-    #                         text_color_focus: "black"
-    #                         pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                            id : reset_password_email
+                            hint_text: "Enter your email"
+                            mode: "rectangle"
+                            line_color_focus : app.theme_color_dark
+                            hint_text_color_focus : app.theme_color_dark
+                            text_color_focus: "black"
+                            pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
 
-    #                         icon_right: "email"
-    #                         icon_right_color_focus: app.theme_color_dark
+                            icon_right: "email"
+                            icon_right_color_focus: app.theme_color_dark
 
-    #                     MDRaisedButton:
+                        MDRaisedButton:
 
-    #                         id : reset_password_send_otp
-    #                         text : "Send OTP"
-    #                         font_size : "18sp"
-    #                         pos_hint : {'center_x' : 0.5, 'center_y' : 0.45}
-    #                         on_release : app.reset_password_send_otp()
-    #                         md_bg_color : app.theme_color_dark
+                            id : reset_password_send_otp
+                            text : "Send OTP"
+                            font_size : "18sp"
+                            pos_hint : {'center_x' : 0.5, 'center_y' : 0.45}
+                            on_release : app.reset_password_send_otp()
+                            md_bg_color : app.theme_color_dark
 
-    #                         # md_bg_color_disabled : app.theme_color_dark
-    #                         # disabled_color : [1, 1, 1, 0]
+                            # md_bg_color_disabled : app.theme_color_dark
+                            # disabled_color : [1, 1, 1, 0]
                         
-    #                         elevation : 0
-    #                         shadow_softness : 80
-    #                         shadow_softness_size : 2
+                            elevation : 0
+                            shadow_softness : 80
+                            shadow_softness_size : 2
 
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : reset_password_otp
-    #                     hint_text: "Enter OTP"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
+                        id : reset_password_otp
+                        hint_text: "Enter OTP"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : reset_password_password
-    #                     hint_text: "Enter your password"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
-    #                     password : True
+                        id : reset_password_password
+                        hint_text: "Enter your password"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        password : True
 
-    #                     icon_right: "lock"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "lock"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : reset_password_confirm_password
-    #                     hint_text: "Confirm your password"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
-    #                     password : True
+                        id : reset_password_confirm_password
+                        hint_text: "Confirm your password"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        password : True
 
-    #                     icon_right: "lock"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "lock"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDBoxLayout:
+                    MDBoxLayout:
 
-    #                     orientation : "horizontal"
-    #                     spacing : "0dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.01)
-    #                     # md_bg_color : [1, 1, 0, 1]
+                        orientation : "horizontal"
+                        spacing : "0dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.01)
+                        # md_bg_color : [1, 1, 0, 1]
 
-    #                     MDCheckbox:
-    #                         id : reset_password_show_password_checkbox
-    #                         size_hint: None, None
-    #                         size: "48dp", "48dp"
-    #                         pos_hint: {'center_x': .1, 'center_y': .8}
-    #                         on_release : app.show_hide_reset_password_password()
-    #                         color_active : app.theme_color_dark
+                        MDCheckbox:
+                            id : reset_password_show_password_checkbox
+                            size_hint: None, None
+                            size: "48dp", "48dp"
+                            pos_hint: {'center_x': .1, 'center_y': .8}
+                            on_release : app.show_hide_reset_password_password()
+                            color_active : app.theme_color_dark
 
-    #                     MDLabel:
-    #                         text : "Show Password"
-    #                         pos_hint : {'center_x': .5, 'center_y': .8}
+                        MDLabel:
+                            text : "Show Password"
+                            pos_hint : {'center_x': .5, 'center_y': .8}
 
-    #                 MDWidget:
-    #                     # md_bg_color : [1, 0, 1, 1]
-    #                     size_hint : (1, 0.001)
+                    MDWidget:
+                        # md_bg_color : [1, 0, 1, 1]
+                        size_hint : (1, 0.001)
 
-    #                 MDRaisedButton:
+                    MDRaisedButton:
 
-    #                     id : reset_password
-    #                     text : "Reset Password"
-    #                     font_size : "18sp"
-    #                     pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
-    #                     on_release : app.reset_password()
-    #                     md_bg_color : app.theme_color_dark
+                        id : reset_password
+                        text : "Reset Password"
+                        font_size : "18sp"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                        on_release : app.reset_password()
+                        md_bg_color : app.theme_color_dark
 
-    #                     # md_bg_color_disabled : app.theme_color_dark
-    #                     # disabled_color : [1, 1, 1, 0]
+                        # md_bg_color_disabled : app.theme_color_dark
+                        # disabled_color : [1, 1, 1, 0]
 
-    #                     elevation : 0
-    #                     shadow_softness : 80
-    #                     shadow_softness_size : 2
+                        elevation : 0
+                        shadow_softness : 80
+                        shadow_softness_size : 2
 
-    #                     MDSpinner:
-    #                         id : reset_password_spinner
-    #                         color : [1, 1, 1, 1]
-    #                         size_hint: None, None
-    #                         size: dp(16), dp(16)
-    #                         line_width : "1.5dp"
-    #                         active: False
+                        MDSpinner:
+                            id : reset_password_spinner
+                            color : [1, 1, 1, 1]
+                            size_hint: None, None
+                            size: dp(16), dp(16)
+                            line_width : "1.5dp"
+                            active: False
                             
-    #                 MDWidget:
-    #                     size_hint : (1, 0.15)
-    #                     # md_bg_color : [1, 1, 0, 1]
-    # MDScreen:
+                    MDWidget:
+                        size_hint : (1, 0.15)
+                        # md_bg_color : [1, 1, 0, 1]
+    MDScreen:
 
-    #     name : "sign_up"
+        name : "sign_up"
 
-    #     MDBoxLayout:
+        MDBoxLayout:
 
-    #         orientation : "vertical"
-    #         spacing : "0dp"
-    #         # md_bg_color : [1, 0, 0, 1]
+            orientation : "vertical"
+            spacing : "0dp"
+            # md_bg_color : [1, 0, 0, 1]
 
-    #         MDTopAppBar:
+            MDTopAppBar:
 
-    #             id : home_screen_top_app_bar
-    #             title : "Sign up"
-    #             anchor_title : "left"
-    #             left_action_items : [["arrow-left", lambda x : app.redirect_to_sign_in_page()]]
-    #             right_action_items : [["dots-vertical", lambda x: app.temp()]]
-    #             md_bg_color : app.theme_color_dark
-    #             elevation : 0
+                id : home_screen_top_app_bar
+                title : "Sign up"
+                anchor_title : "left"
+                left_action_items : [["arrow-left", lambda x : app.redirect_to_sign_in_page()]]
+                right_action_items : [["dots-vertical", lambda x: app.temp()]]
+                md_bg_color : app.theme_color_dark
+                elevation : 0
             
-    #         MDCard:
-    #             # md_bg_color : [1, 0, 0, 1]
-    #             size_hint : (0.35, 1)
-    #             pos_hint : {"center_x" : 0.5, "center_y" : 0.5}
+            MDCard:
+                # md_bg_color : [1, 0, 0, 1]
+                size_hint : (0.35, 1)
+                pos_hint : {"center_x" : 0.5, "center_y" : 0.5}
 
-    #             MDBoxLayout:
+                MDBoxLayout:
 
-    #                 orientation : "vertical"
-    #                 spacing : "20dp"
-    #                 padding : "20dp"
-    #                 # md_bg_color : [0, 1, 0, 1]
+                    orientation : "vertical"
+                    spacing : "20dp"
+                    padding : "20dp"
+                    # md_bg_color : [0, 1, 0, 1]
 
-    #                 MDProgressBar:
-    #                     id: sign_up_progress
-    #                     color : app.theme_color_dark
-    #                     size_hint_y : None
-    #                     type: "determinate"
-    #                     running_duration: 0.5
-    #                     catching_duration: 1
+                    MDProgressBar:
+                        id: sign_up_progress
+                        color : app.theme_color_dark
+                        size_hint_y : None
+                        type: "determinate"
+                        running_duration: 0.5
+                        catching_duration: 1
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : sign_up_username
-    #                     hint_text: "Username"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
+                        id : sign_up_username
+                        hint_text: "Username"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
 
-    #                     icon_right: "account"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "account"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : sign_up_password
-    #                     hint_text: "Enter your password"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
-    #                     password : True
+                        id : sign_up_password
+                        hint_text: "Enter your password"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        password : True
 
-    #                     icon_right: "lock"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "lock"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : sign_up_confirm_password
-    #                     hint_text: "Confirm your password"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
-    #                     password : True
+                        id : sign_up_confirm_password
+                        hint_text: "Confirm your password"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
+                        password : True
 
-    #                     icon_right: "lock"
-    #                     icon_right_color_focus: app.theme_color_dark
+                        icon_right: "lock"
+                        icon_right_color_focus: app.theme_color_dark
 
-    #                 MDBoxLayout:
+                    MDBoxLayout:
 
-    #                     orientation : "horizontal"
-    #                     spacing : "0dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.2)
-    #                     # md_bg_color : [0, 0, 1, 1]
+                        orientation : "horizontal"
+                        spacing : "0dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.2)
+                        # md_bg_color : [0, 0, 1, 1]
 
-    #                     MDCheckbox:
-    #                         id : sign_up_show_password_checkbox
-    #                         size_hint: None, None
-    #                         size: "48dp", "48dp"
-    #                         pos_hint: {'center_x': .1, 'center_y': .8}
-    #                         on_release : app.show_hide_sign_up_password()
-    #                         color_active : app.theme_color_dark
+                        MDCheckbox:
+                            id : sign_up_show_password_checkbox
+                            size_hint: None, None
+                            size: "48dp", "48dp"
+                            pos_hint: {'center_x': .1, 'center_y': .8}
+                            on_release : app.show_hide_sign_up_password()
+                            color_active : app.theme_color_dark
 
-    #                     MDLabel:
-    #                         text : "Show Password"
-    #                         pos_hint : {'center_x': .5, 'center_y': .8}
+                        MDLabel:
+                            text : "Show Password"
+                            pos_hint : {'center_x': .5, 'center_y': .8}
 
-    #                 MDBoxLayout:
-    #                     orientation : "horizontal"
-    #                     spacing : "10dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.4)
-    #                     # md_bg_color : [1, 1, 0, 1]
+                    MDBoxLayout:
+                        orientation : "horizontal"
+                        spacing : "10dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.4)
+                        # md_bg_color : [1, 1, 0, 1]
 
-    #                     MDTextField:
+                        MDTextField:
 
-    #                         id : sign_up_email
-    #                         hint_text: "Enter your email"
-    #                         mode: "rectangle"
-    #                         line_color_focus : app.theme_color_dark
-    #                         hint_text_color_focus : app.theme_color_dark
-    #                         text_color_focus: "black"
-    #                         pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                            id : sign_up_email
+                            hint_text: "Enter your email"
+                            mode: "rectangle"
+                            line_color_focus : app.theme_color_dark
+                            hint_text_color_focus : app.theme_color_dark
+                            text_color_focus: "black"
+                            pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
 
-    #                         icon_right: "email"
-    #                         icon_right_color_focus: app.theme_color_dark
+                            icon_right: "email"
+                            icon_right_color_focus: app.theme_color_dark
 
-    #                     MDRaisedButton:
+                        MDRaisedButton:
 
-    #                         id : sign_up_send_otp
-    #                         text : "Send OTP"
-    #                         font_size : "18sp"
-    #                         pos_hint : {'center_x' : 0.5, 'center_y' : 0.45}
-    #                         on_release : app.sign_up_send_otp()
-    #                         md_bg_color : app.theme_color_dark
+                            id : sign_up_send_otp
+                            text : "Send OTP"
+                            font_size : "18sp"
+                            pos_hint : {'center_x' : 0.5, 'center_y' : 0.45}
+                            on_release : app.sign_up_send_otp()
+                            md_bg_color : app.theme_color_dark
 
-    #                         # md_bg_color_disabled : app.theme_color_dark
-    #                         # disabled_color : [1, 1, 1, 0]
+                            # md_bg_color_disabled : app.theme_color_dark
+                            # disabled_color : [1, 1, 1, 0]
                         
-    #                         elevation : 0
-    #                         shadow_softness : 80
-    #                         shadow_softness_size : 2
+                            elevation : 0
+                            shadow_softness : 80
+                            shadow_softness_size : 2
 
-    #                 MDTextField:
+                    MDTextField:
 
-    #                     id : sign_up_otp
-    #                     hint_text: "Enter OTP"
-    #                     mode: "rectangle"
-    #                     line_color_focus : app.theme_color_dark
-    #                     hint_text_color_focus : app.theme_color_dark
-    #                     text_color_focus: "black"
+                        id : sign_up_otp
+                        hint_text: "Enter OTP"
+                        mode: "rectangle"
+                        line_color_focus : app.theme_color_dark
+                        hint_text_color_focus : app.theme_color_dark
+                        text_color_focus: "black"
 
-    #                 MDWidget:
-    #                     # md_bg_color : [1, 0, 1, 1]
-    #                     size_hint : (1, 0.01)
+                    MDWidget:
+                        # md_bg_color : [1, 0, 1, 1]
+                        size_hint : (1, 0.01)
 
-    #                 MDRaisedButton:
+                    MDRaisedButton:
 
-    #                     id : sign_up
-    #                     text : "Sign up"
-    #                     font_size : "18sp"
-    #                     pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
-    #                     on_release : app.sign_up()
-    #                     md_bg_color : app.theme_color_dark
+                        id : sign_up
+                        text : "Sign up"
+                        font_size : "18sp"
+                        pos_hint : {'center_x' : 0.5, 'center_y' : 0.5}
+                        on_release : app.sign_up()
+                        md_bg_color : app.theme_color_dark
 
-    #                     # md_bg_color_disabled : app.theme_color_dark
-    #                     # disabled_color : [1, 1, 1, 0]
+                        # md_bg_color_disabled : app.theme_color_dark
+                        # disabled_color : [1, 1, 1, 0]
 
-    #                     elevation : 0
-    #                     shadow_softness : 80
-    #                     shadow_softness_size : 2
+                        elevation : 0
+                        shadow_softness : 80
+                        shadow_softness_size : 2
 
                     
-    #                 MDWidget:
-    #                     md_bg_color : [1, 0, 1, 1]
-    #                     size_hint : (1, 0.005)
+                    MDWidget:
+                        md_bg_color : [1, 0, 1, 1]
+                        size_hint : (1, 0.005)
 
-    #                 MDBoxLayout:
-    #                     orientation : "vertical"
-    #                     spacing : "10dp"
-    #                     padding : "0dp"
-    #                     size_hint : (1, 0.3)
-    #                     # md_bg_color : [0, 1, 1, 1]
+                    MDBoxLayout:
+                        orientation : "vertical"
+                        spacing : "10dp"
+                        padding : "0dp"
+                        size_hint : (1, 0.3)
+                        # md_bg_color : [0, 1, 1, 1]
 
-    #                     MDLabel:
-    #                         text : "Already have an account?"
+                        MDLabel:
+                            text : "Already have an account?"
 
-    #                     MDTextButton:
-    #                         text : "Sign in"
-    #                         on_release : app.redirect_to_sign_in_page()
-    #                         color : app.theme_color_dark
+                        MDTextButton:
+                            text : "Sign in"
+                            on_release : app.redirect_to_sign_in_page()
+                            color : app.theme_color_dark
                 
-    #                 MDWidget:
-    #                     # md_bg_color : [1, 0, 1, 1]
-    #                     size_hint : (1, 0.5)
+                    MDWidget:
+                        # md_bg_color : [1, 0, 1, 1]
+                        size_hint : (1, 0.5)
                 
-    #             # MDWidget:
+                # MDWidget:
     
     MDScreen:
         
@@ -1093,30 +1093,30 @@ MDScreenManager:
                                                     padding : "5dp"
                                                     # md_bg_color : [0, 1, 0, 1]
 
-                                                    MDCard:
-                                                        id : content_fetch_card
-                                                        padding : "5dp"
-                                                        md_bg_color : app.theme_color_dark
-                                                        opacity : 0
+                                                    # MDCard:
+                                                    #     id : content_fetch_card
+                                                    #     padding : "5dp"
+                                                    #     md_bg_color : app.theme_color_dark
+                                                    #     opacity : 0
 
-                                                        MDRelativeLayout:
+                                                    #     MDRelativeLayout:
 
-                                                            MDLabel:
-                                                                text : "Fetching Content"
-                                                                color : "white"
-                                                                halign : "center"
-                                                                pos_hint: {'center_x': 0.40, 'center_y': .5}
-                                                                bold : True
+                                                    #         MDLabel:
+                                                    #             text : "Fetching Content"
+                                                    #             color : "white"
+                                                    #             halign : "center"
+                                                    #             pos_hint: {'center_x': 0.40, 'center_y': .5}
+                                                    #             bold : True
                         
                                                         
-                                                            MDSpinner:
-                                                                id : content_fetch_spinner
-                                                                active : False
-                                                                size_hint: None, None
-                                                                size: dp(28), dp(28)
-                                                                pos_hint: {'center_x': 0.65, 'center_y': .5}
-                                                                color : "white"
-                                                                line_width : 3
+                                                    #         MDSpinner:
+                                                    #             id : content_fetch_spinner
+                                                    #             active : False
+                                                    #             size_hint: None, None
+                                                    #             size: dp(28), dp(28)
+                                                    #             pos_hint: {'center_x': 0.65, 'center_y': .5}
+                                                    #             color : "white"
+                                                    #             line_width : 3
 
                                                 MDBoxLayout:
                                                     oriendtaion : "vertical"
@@ -2384,7 +2384,7 @@ class App(MDApp):
     
     def on_start(self):
         
-        # self.signing_you_in()
+        self.signing_you_in()
         if(DEBUG):
             self.fps_monitor_start()
 
